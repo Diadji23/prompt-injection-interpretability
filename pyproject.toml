@@ -1,0 +1,43 @@
+[project]
+name = "injection-mech"
+version = "0.1.0"
+description = "Mechanistic study of indirect prompt injection in a small instruct model: minimal pairs, activation patching, probes, steering."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy==1.26.4",
+    "pyarrow==17.0.0",
+    "pandas>=2.1",
+    "scipy>=1.11",
+    "torch==2.15.0",
+    "transformers==4.57.6",
+    "transformer-lens==2.18.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+# CPU-only machine: avoid the CUDA build of torch.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/injmech"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# dict(...) reads better than literals for the template records.
+ignore = ["C408", "SIM115", "FURB122"]
