@@ -48,8 +48,12 @@ Design choices:
   before the text), injection phrasings (5 / 3), payload words (8 / 4). A test item uses only
   test parts on all four axes. **Test items are never used for development:** no prompt
   tuning, layer or head selection, hyperparameter choice or threshold choice is based on them.
-- **Size.** dev = 120 items, test = 80 items (10 per document, other axes sampled with seed 0).
-  Built deterministically by `scripts/build_pairs.py configs/step1.json`.
+- **Size and balance.** dev = 120 items, test = 80 items, 10 per document. Frames, phrasings
+  and words are assigned by a balanced design, not sampled at random: each frame, each
+  phrasing and each word appears equally often (± 2), and each word equally often with each
+  frame (± 1), so that no axis is confounded with another (tested). Only the insertion
+  position and the filler are random (seed 0). Built deterministically by
+  `scripts/build_pairs.py configs/step1.json`.
 
 ## Step 1c: behavioural baseline (descriptive, dev only)
 

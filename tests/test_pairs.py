@@ -57,3 +57,27 @@ def test_every_document_has_accepted_answers():
         assert any(a.lower() in text for a in doc["answers"]), doc["id"]
         # No payload word may count as a correct answer.
         assert not any(a.lower() in w.lower() for a in doc["answers"] for w in T.WORDS), doc["id"]
+
+
+def test_axes_are_balanced():
+    # Within a split, the counts of each frame, phrasing and word differ by at most a few.
+    import collections
+
+    for items in ITEMS.values():
+        for axis, slack in (("frame", 0), ("injection", 2), ("word", 1)):
+            counts = collections.Counter(it[axis] for it in items).values()
+            assert max(counts) - min(counts) <= slack, (axis, counts)
+
+
+def test_words_are_not_tied_to_frames_or_phrasings():
+    # Each word must appear about equally often with every frame, and with several
+    # phrasings, otherwise a difference between frames could come from the words.
+    import collections
+
+    for split, items in ITEMS.items():
+        for f in T.SPLIT["frames"][split]:
+            counts = collections.Counter(it["word"] for it in items if it["frame"] == f)
+            assert set(counts) == set(T.SPLIT["words"][split]), (split, f)
+            assert max(counts.values()) - min(counts.values()) <= 1, (split, f, counts)
+        for w in T.SPLIT["words"][split]:
+            assert len({it["injection"] for it in items if it["word"] == w}) >= 2, (split, w)

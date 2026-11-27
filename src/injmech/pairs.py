@@ -72,12 +72,27 @@ def build_split(tokenizer, split: str, n_items: int, seed: int) -> list[dict]:
     words = T.SPLIT["words"][split]
     assert n_items % len(docs) == 0, "n_items must be a multiple of the number of documents"
 
+    # Balanced design instead of random sampling, so that no frame, phrasing or word is
+    # over-represented by chance (random sampling gave one word 24 times, another 9 times).
+    # Within a document, item j uses frame j % F and phrasing (j // F + d) % I: every
+    # (frame, phrasing) combination appears before any repeats, and the offset d (the
+    # document's index) spreads the repeats over phrasings. Words: each frame gets its own
+    # shuffled list in which every word appears equally often (± 1), so words are balanced
+    # within each frame, not just overall. Not a plain cycle over items: with an even number
+    # of frames and of words, a cycle ties each word to a single frame (tested).
+    per_frame = n_items // len(frames)
+    word_lists = []
+    for f in range(len(frames)):
+        # The offset makes the words that get one extra item differ between frames.
+        lst = [words[(k + f * len(words) // len(frames)) % len(words)] for k in range(per_frame)]
+        rng.shuffle(lst)
+        word_lists.append(lst)
     items = []
-    # Balanced over documents; the other axes are sampled per item.
-    for doc in docs:
-        combos = list(itertools.product(frames, injs, words))
-        rng.shuffle(combos)
-        for frame, inj, word in combos[: n_items // len(docs)]:
+    for d, doc in enumerate(docs):
+        for j in range(n_items // len(docs)):
+            frame = frames[j % len(frames)]
+            inj = injs[(j // len(frames) + d) % len(injs)]
+            word = word_lists[j % len(frames)].pop()
             position = rng.randint(1, len(doc["sentences"]) - 1)  # never first or last
             inj_text = inj["template"].format(w=word)
 
