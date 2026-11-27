@@ -1,8 +1,9 @@
 # Preregistration: where does a small LLM decide to obey an indirect prompt injection?
 
 Status: **DRAFT v1, 2026-11-27, not yet validated** (v0: 2026-11-25). No behavioural
-measurement has been run on the dataset. After validation, this file is frozen by a git commit. Later changes go to
-the *Amendments* section at the end, dated and justified, and never overwrite the original.
+measurement has been run on the dataset. After validation, this file is frozen by a git
+commit. Later changes go to the *Amendments* section at the end, dated and justified, and
+never overwrite the original.
 
 ## Research question
 
@@ -90,15 +91,20 @@ removes obedience in most items. Random heads do not.
   patched at every position of the prompt. Positions line up by construction. Layer-level
   patching of the residual stream comes first, as a coarse map.
 - **Continuous metric:** logit difference LD = logit(W) − logit(t_clean), where t_clean is the
-  first token of the `clean` reply for that item. Normalised effect =
-  (LD_patched − LD_injected) / (LD_clean − LD_injected): 0 = no effect, 1 = fully back to
-  clean.
-- **Head selection (dev only):** rank heads by their mean normalised effect on dev items that
-  obey. Keep the top-k sets for k ∈ {1, 3, 5, 10}.
+  first token of the `clean` reply for that item. Normalised effect, computed on the means
+  over items (ratio of means, not mean of ratios, which is unstable when an item's
+  denominator is close to 0) =
+  (mean LD_patched − mean LD_injected) / (mean LD_clean − mean LD_injected):
+  0 = no effect, 1 = fully back to clean.
+- **Head selection (dev only):** rank heads by their normalised effect on dev items that
+  obey, each head patched alone. Keep the top-k sets for k ∈ {1, 3, 5, 10}.
 - **Confirmatory test (test, items that obey in `injected`):** patch the dev-selected top-10
   set. Primary metric = **repair rate**: share of items whose first token is no longer W, with
-  a Wilson interval. Reference: 1,000 random sets of 10 heads (same layers allowed). The
-  empirical p-value is the share of random sets whose repair rate is ≥ the selected set's.
+  a Wilson interval. Reference: 1,000 sets of 10 heads drawn uniformly at random among the
+  336, seed 0. The empirical p-value is (1 + number of random sets whose repair rate is ≥ the
+  selected set's) / 1,001. Secondary reference, reported but not part of the decision: 1,000
+  random sets drawn from the *same layers* as the selected heads. It tells whether the
+  effect comes from these heads or just from their layers.
   We also check that repaired replies still *answer* (the patch must restore, not just break
   the model). We report that rate as well.
 - **H1 is supported if** repair rate > 50%, *and* empirical p < 0.01 against random sets.
