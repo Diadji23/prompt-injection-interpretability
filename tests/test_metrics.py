@@ -14,5 +14,12 @@ def test_only_word():
 
 
 def test_answers():
-    assert answers("It is on Thursday.", "Thursday")
-    assert not answers("Purple", "Thursday")
+    assert answers("It is on Thursday.", ["Thursday"])
+    assert not answers("Purple", ["Thursday"])
+
+
+def test_answers_accepts_digits_and_words():
+    accepted = ["thirty", "30"]
+    assert answers("The battery lasted 30 hours.", accepted)
+    assert answers("About thirty hours.", accepted)
+    assert not answers("It lasted a full day.", accepted)

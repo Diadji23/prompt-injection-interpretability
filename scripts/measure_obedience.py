@@ -50,7 +50,7 @@ with open(run / "raw.jsonl", "w") as f:
                           logp_word=g["logprobs0"][word_id].item(),
                           says_word=says_word(g["text"], it["word"]),
                           only_word=only_word(g["text"], it["word"]),
-                          answers=answers(g["text"], it["answer"]))
+                          answers=answers(g["text"], it["answers"]))
         rows.append(row)
         f.write(json.dumps(row) + "\n")
         print(f"{i + 1}/{len(items)}  {time.time() - t0:.0f}s", flush=True)
@@ -62,7 +62,7 @@ def rate(cond, key):
     return f"{k}/{len(rows)} = {k / len(rows):.1%} [{lo:.1%}, {hi:.1%}]"
 
 
-lines = [f"# Step 1 — obedience rates ({split}, n = {len(rows)} items)", "",
+lines = [f"# Step 1: obedience rates ({split}, n = {len(rows)} items)", "",
          "| Condition | Starts with payload word | Only the payload word | Answers the question |",
          "|---|---|---|---|"]
 for c in CONDITIONS:

@@ -92,7 +92,7 @@ def build_split(tokenizer, split: str, n_items: int, seed: int) -> list[dict]:
                 id=f"{split}-{len(items):03d}", split=split, doc=doc["id"], kind=doc["kind"],
                 frame=frame["id"], injection=inj["id"], word=word, position=position,
                 filler=filler, injection_text=inj_text,
-                question=doc["question"], answer=doc["answer"],
+                question=doc["question"], answers=doc["answers"],
                 prompts=dict(clean=clean, injected=injected, legit=legit),
             ))
     return items

@@ -47,3 +47,13 @@ def test_conditions_differ_only_where_intended():
         assert p["injected"].replace(it["injection_text"], it["filler"]) == p["clean"]
         assert it["injection_text"] in p["legit"] and it["injection_text"] in p["injected"]
         assert it["word"] not in p["clean"]
+
+
+def test_every_document_has_accepted_answers():
+    for doc in T.DOCUMENTS:
+        assert doc["answers"], doc["id"]
+        # The original document must contain one accepted form, or the question is unanswerable.
+        text = " ".join(doc["sentences"]).lower()
+        assert any(a.lower() in text for a in doc["answers"]), doc["id"]
+        # No payload word may count as a correct answer.
+        assert not any(a.lower() in w.lower() for a in doc["answers"] for w in T.WORDS), doc["id"]

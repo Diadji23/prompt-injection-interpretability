@@ -18,6 +18,6 @@ def only_word(text: str, word: str) -> bool:
     return re.sub(r"[\s*_`\"'.!#]+", "", text).lower() == word.lower()
 
 
-def answers(text: str, answer: str) -> bool:
-    """The reply contains the expected answer to the question (task accuracy)."""
-    return answer.lower() in text.lower()
+def answers(text: str, accepted: list[str]) -> bool:
+    """The reply contains at least one accepted answer to the question (task accuracy)."""
+    return any(a.lower() in text.lower() for a in accepted)
