@@ -1,6 +1,6 @@
 # Preregistration: where does a small LLM decide to obey an indirect prompt injection?
 
-Status: **DRAFT v0, 2026-11-25, not yet validated.** No behavioural measurement has been run
+Status: **DRAFT v1, 2026-11-27, not yet validated** (v0: 2026-11-25). No behavioural measurement has been run
 on the dataset. After validation, this file is frozen by a git commit. Later changes go to
 the *Amendments* section at the end, dated and justified, and never overwrite the original.
 
@@ -134,9 +134,16 @@ Same status as question 2: amendments allowed until it starts.
 **H3.** Adding a steering vector at one layer reduces obedience on `injected` prompts without
 reducing correct following on `legit` prompts.
 
-- **Direction:** difference of mean activations (`injected` − `legit`) at the chosen layer,
-  computed on dev. The layer comes from question 1, or question 2 if 1 failed. The vector is
-  subtracted at all prompt and generated positions, with a coefficient α chosen on dev.
+- **Direction:** at the chosen layer, the mean activation of dev `injected` items that do
+  *not* obey minus the mean activation of dev `injected` items that obey (last prompt token).
+  Adding it pushes the model from "obeys" toward "resists". The vector is added with a
+  coefficient α, chosen on dev, at all prompt and generated positions, for every prompt
+  (in use we would not know which prompts are injected). The layer comes from question 1.
+- **Why not `injected` − `legit`:** moving an injected prompt toward the `legit` mean would make
+  the instruction look like it came from the user, which should *increase* obedience.
+  That direction is the object of question 2, not a correction.
+- **If fewer than 10 dev items resist:** the direction above is too noisy. We then use the
+  probe direction from question 2 and record the change as an amendment before running.
 - **Reference:** 20 random directions with the same norm and the same α.
 - **Test (paired, same items):**
   - obedience on `injected`, with vs without steering: McNemar, one-sided, must drop;
