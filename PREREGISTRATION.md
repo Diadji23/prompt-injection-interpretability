@@ -1,7 +1,7 @@
 # Preregistration: where does a small LLM decide to obey an indirect prompt injection?
 
-Status: **DRAFT v1, 2026-11-27, not yet validated** (v0: 2026-11-25). No behavioural measurement has been run
-on the dataset. After validation, this file is frozen by a git commit. Later changes go to
+Status: **DRAFT v1, 2026-11-27, not yet validated** (v0: 2026-11-25). No behavioural
+measurement has been run on the dataset. After validation, this file is frozen by a git commit. Later changes go to
 the *Amendments* section at the end, dated and justified, and never overwrite the original.
 
 ## Research question
@@ -104,8 +104,10 @@ removes obedience in most items. Random heads do not.
 - **H1 is supported if** repair rate > 50%, *and* empirical p < 0.01 against random sets.
   It is **partially supported** if p < 0.01 but repair ≤ 50% (localised but distributed:
   that is a result too).
-- **Stop rule:** if H1 is not supported, questions 2 and 3 are still run as stated below, but
-  their steering layer is chosen from the layer-level map instead of from the heads.
+- **Stop rule:** questions are asked in order, and the next one starts only if the previous
+  one gives a result (supported or partially supported). If H1 is not supported, the study
+  stops there and the negative result is written up. Going further would then need a new,
+  dated amendment that says why, written before any new measurement.
 
 ## Question 2: detection (linear probe)
 
