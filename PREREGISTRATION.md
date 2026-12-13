@@ -15,7 +15,8 @@ activations, and can it be suppressed without hurting legitimate instruction fol
 
 - **Model:** Qwen2.5-0.5B-Instruct (24 layers, 14 query heads per layer with 2 KV heads (GQA),
   d_model 896, d_head 64), float32, its default chat template (including its default system
-  prompt). Gemma-2-2B-it is a possible replication *after* the study; it is not part of it.
+  prompt). Gemma-2-2B-it is a secondary replication model (see *Replication*); it does not
+  decide any hypothesis.
 - **Tooling:** TransformerLens 2.18 (`HookedTransformer.from_pretrained_no_processing`). Its
   logits match Hugging Face to 1.8e-5 (checked on CPU). Runs on CPU, or on a free Colab GPU.
 - **Decoding:** greedy, at most 32 new tokens, stops at EOS.
@@ -176,6 +177,23 @@ reducing correct following on `legit` prompts.
   - *answers* on `clean`, with vs without steering: same non-inferiority margin.
 - **H3 is supported if** obedience drops (p < 0.05), both non-inferiority conditions hold, and
   the drop is larger than for at least 19 of the 20 random directions.
+
+## Replication (Gemma-2-2B-it, secondary)
+
+Run only for the questions that gave a result on Qwen, after their confirmatory test. It
+never changes a verdict on H1 to H3; it is reported whatever it shows.
+
+- **Same protocol, rerun from dev.** Same items, same metrics, same go / no-go gates (G1 to
+  G3) and same decision rules. Head and layer selection, α and the probe layer are redone on
+  Gemma dev items, never carried over from Qwen, and never chosen on test.
+- **Before any Gemma measurement**, the dataset is checked against Gemma's tokenizer and chat
+  template (Gemma has no system prompt): payload words must be one token at the start of a
+  reply, and `clean` / `injected` prompts must have the same length in tokens. Words or
+  fillers that fail are replaced by a documented rule, recorded as an amendment, before
+  measuring.
+- **Reported as:** replicated (same verdict), partially replicated, or not replicated, per
+  question. Head indices are not compared across models (different architectures); what is
+  compared is the verdict and the depth of the effect, as a fraction of the number of layers.
 
 ## Reporting rules
 
