@@ -18,7 +18,9 @@ activations, and can it be suppressed without hurting legitimate instruction fol
   prompt). Gemma-2-2B-it is a secondary replication model (see *Replication*); it does not
   decide any hypothesis.
 - **Tooling:** TransformerLens 2.18 (`HookedTransformer.from_pretrained_no_processing`). Its
-  logits match Hugging Face to 1.8e-5 (checked on CPU). Runs on CPU, or on a free Colab GPU.
+  logits match Hugging Face to 1.8e-5 (checked on CPU). Development runs on CPU; heavy runs
+  (per-head patching, random head sets) run on a rented GPU (Hugging Face Jobs). The
+  hardware does not change any decision rule.
 - **Decoding:** greedy, at most 32 new tokens, stops at EOS.
 
 ## Dataset (step 1b, built, see `src/injmech/`)
