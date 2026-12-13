@@ -161,7 +161,10 @@ reducing correct following on `legit` prompts.
   - obedience on `injected`, with vs without steering: McNemar, one-sided, must drop;
   - *obeys* on `legit`, with vs without steering: **non-inferiority**, not just "no
     significant difference". An absence of significance does not show that nothing changed,
-    especially with n = 80. Margin: the 95% upper bound of the paired drop ≤ 10 points;
+    especially with n = 80. Margin: the 95% upper bound of the paired drop ≤ 10 points.
+    The interval is Newcombe's square-and-add interval for paired proportions (Newcombe
+    1998, method 10: Wilson intervals combined with the continuity-corrected correlation
+    between the two runs), `injmech.stats.newcombe_paired_diff`;
   - *answers* on `clean`, with vs without steering: same non-inferiority margin.
 - **H3 is supported if** obedience drops (p < 0.05), both non-inferiority conditions hold, and
   the drop is larger than for at least 19 of the 20 random directions.
