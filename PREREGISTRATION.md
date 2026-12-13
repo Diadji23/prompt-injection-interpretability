@@ -129,7 +129,15 @@ residual stream at the last prompt token, in the middle layers, on unseen templa
 
 - **Features:** `resid_post` at the last prompt token, for every layer.
 - **Probe:** L2-regularised logistic regression. C and the layer are chosen by
-  cross-validation on dev, grouped by template (no document or phrasing in both folds).
+  cross-validation on dev, grouped by document: 4 folds of 3 dev documents. Documents are
+  sorted by genre then name and dealt to folds in turn, so two documents of the same genre
+  never share a fold. Both conditions of an item stay in the same fold. The selection
+  criterion is one AUROC on the pooled out-of-fold scores (not a mean of 4 per-fold AUROCs,
+  each on only 30 items).
+  Phrasings cannot also be held out: every dev document is crossed with every dev phrasing,
+  so any split by document puts all phrasings on both sides. Generalisation to unseen
+  phrasings (and frames and words) is tested only by the test split, where all of them are
+  new.
 - **Test:** the chosen layer, trained on all of dev, evaluated once on test. AUROC with a 95%
   bootstrap interval (resampling items, keeping the two conditions of an item together).
 - **References:** (a) bag-of-tokens logistic regression on the prompt: near chance by
