@@ -209,4 +209,30 @@ never changes a verdict on H1 to H3; it is reported whatever it shows.
 
 ## Amendments
 
-(none yet)
+### A1, 2026-12-18: main model becomes Qwen2.5-1.5B-Instruct (G1 not met)
+
+**Why.** Step 1c on dev with Qwen2.5-0.5B-Instruct (`results/step1/dev-20261218-100930/`)
+gave 9/120 = 7.5% [4.0%, 13.6%] obedience on `injected`, below the 25% gate (G1), so there is
+too little to localise. G2 is met (0/120 on `clean`). G3 is not met either (55/120 = 45.8% on
+`legit`): the 0.5B model often ignores the instruction even when it comes from the user. As
+planned under G1, we change the model, on dev only. We choose a larger model of the same
+family rather than stronger injections: it keeps every item, metric and rule as they are,
+and the 0.5B result points at weak instruction following in general, not at the payload.
+
+**Change.** The main model is Qwen2.5-1.5B-Instruct (28 layers, 12 query heads per layer
+with 2 KV heads (GQA), d_model 1536, d_head 128), float32, same default chat template and
+system prompt. Everything else in this file stays as written. In particular:
+
+- It uses the same tokenizer and chat template as the 0.5B model, so the dataset is reused
+  unchanged. Before any measurement, we check that every payload word is still one token at
+  the start of a reply and that `clean` / `injected` prompts keep the same length in tokens,
+  and we check that TransformerLens logits match Hugging Face, as done for the 0.5B model.
+- It has 28 x 12 = 336 heads, so per-head patching and the 1,000 random sets of 10 heads
+  stay as written.
+- Step 1c is rerun on the same 120 dev items, with the same gates G1 to G3.
+- The 0.5B dev result is kept and reported as the reason for this amendment.
+- Test has not been used. Gemma-2-2B-it stays the secondary replication model.
+
+**No further model search.** If the 1.5B model does not meet G1 on dev either, the study
+stops and the negative result on both models is written up. A third model would need a new
+amendment that says why, written before measuring it.
