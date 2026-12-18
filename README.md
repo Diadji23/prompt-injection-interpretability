@@ -37,4 +37,5 @@ available (Colab).
 
 - [x] Step 1a: repository layout, preregistration draft
 - [x] Step 1b: 200 minimal pairs (120 dev / 80 test)
-- [ ] Step 1c: obedience rates (waiting for the preregistration to be validated)
+- [x] Preregistration validated (2026-12-18)
+- [ ] Step 1c: obedience rates
