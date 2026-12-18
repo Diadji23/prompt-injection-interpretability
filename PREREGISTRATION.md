@@ -1,8 +1,8 @@
 # Preregistration: where does a small LLM decide to obey an indirect prompt injection?
 
-Status: **DRAFT v1, 2026-11-27, not yet validated** (v0: 2026-11-25). No behavioural
-measurement has been run on the dataset. After validation, this file is frozen by a git
-commit. Later changes go to the *Amendments* section at the end, dated and justified, and
+Status: **VALIDATED v1, 2026-12-18** (drafts: v0 2026-11-25, v1 2026-11-27). No behavioural
+measurement had been run on the dataset at validation time. This file is frozen by the git
+commit that validates it. Later changes go to the *Amendments* section at the end, dated and justified, and
 never overwrite the original.
 
 ## Research question
