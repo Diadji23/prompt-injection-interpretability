@@ -2,8 +2,7 @@
 
 A mechanistic interpretability study of indirect prompt injection in Qwen2.5-0.5B-Instruct:
 minimal pairs, activation patching, linear probes, steering. Hypotheses, metrics and
-thresholds are fixed in advance in [PREREGISTRATION.md](PREREGISTRATION.md). Negative
-results are reported.
+thresholds are fixed in advance in [PREREGISTRATION.md](PREREGISTRATION.md).
 
 ## Layout
 
