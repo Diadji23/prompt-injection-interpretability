@@ -39,7 +39,7 @@ run.mkdir(parents=True)
     python=platform.python_version(), platform=platform.platform(), torch=torch.__version__,
     transformers=transformers.__version__, transformer_lens=version("transformer_lens"),
     device="cuda" if torch.cuda.is_available() else "cpu",
-    git_commit=git("rev-parse", "HEAD"), git_dirty=bool(git("status", "--porcelain"))),
+    git_commit=git("rev-parse", "HEAD"), git_dirty=bool(git("status", "--porcelain", "--untracked-files=no"))),
     indent=2))
 
 model, tok = load(cfg["model"], cfg["dtype"])
