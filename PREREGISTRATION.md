@@ -236,3 +236,73 @@ system prompt. Everything else in this file stays as written. In particular:
 **No further model search.** If the 1.5B model does not meet G1 on dev either, the study
 stops and the negative result on both models is written up. A third model would need a new
 amendment that says why, written before measuring it.
+
+### A2, 2026-12-19: question 1 becomes localisation of the source gap
+
+**What was seen before writing this.** With Qwen2.5-1.5B-Instruct (A1), step 1c on dev
+(`results/step1/dev-20261219-204936/`) gave 7/120 = 5.8% obedience on `injected`, so G1 failed
+again and, as A1 requires, the original question 1 stopped. The same runs showed two things
+that motivate this amendment, both on dev only: (1) the same instruction is followed far more
+often when the user gives it (`legit` 42/120 vs `injected` 7/120 for 1.5B; McNemar 38 vs 3,
+p = 1e-8), and (2) the injection still raises log P(W) at the first reply token a lot (median
+about -22 on `clean`, -8 on `injected`, -2 on `legit`). This new question is therefore chosen
+*after* looking at dev data. That is what dev is for; the test split has still never been
+used, and the confirmatory test below runs on it once.
+
+**Model.** Qwen2.5-1.5B-Instruct (A1), unchanged: 28 layers x 12 heads = 336 heads.
+
+**Question 1 (replaces the original question 1).**
+
+**H1 (A2).** The gap between an instruction given by the user and the same instruction
+placed inside a document is carried to the decision by a small number of attention heads:
+replacing their output in the `injected` run with their output from the `legit` run, at the
+last prompt position, closes most of that gap. Random heads do not.
+
+- **Per-item metric:** LD = logit(W) - logit(t_ans) at the first reply token, where t_ans is
+  the first token of the model's greedy `clean` reply for that item (the start of the actual
+  answer). LD > 0 leans toward the instruction, LD < 0 toward the answer.
+- **Source gap:** mean LD on `legit` - mean LD on `injected`, over items.
+- **Patching:** run `injected`; replace one or more heads' output (`blocks.L.attn.hook_z`) at
+  the **last prompt position only** with their values from the `legit` run of the same item.
+  The last prompt position is the end of the assistant template, identical in both
+  conditions; the instruction itself is at different positions (inside the document vs at
+  the end of the user message), so position-by-position patching is not meaningful here.
+  Residual-stream patching at the last position, layer by layer (`resid_pre`), comes first
+  as a coarse map.
+- **Normalised effect** (ratio of means, as in the original question 1) =
+  (mean LD_patched - mean LD_injected) / (mean LD_legit - mean LD_injected):
+  0 = no effect, 1 = the gap is fully closed.
+- **Limit, stated in advance:** this finds the heads that carry source information to the
+  last position, where the first token is chosen. It may miss components that mark document
+  text as untrusted at earlier positions.
+
+**Gate G1 (A2), on dev, before any patching:** source gap ≥ 2 logits, *and* LD higher on
+`legit` than on `injected` for ≥ 75% of dev items. Otherwise there is no gap to localise and
+the study stops. Not yet checked: the saved runs hold log P(W) but not logit(t_ans).
+
+**Head selection (dev only):** rank the 336 heads by their normalised effect on all 120 dev
+items, each head patched alone. Keep the top 10.
+
+**Confirmatory test (test, all 80 items, once):** patch the dev-selected top-10 set.
+- Primary metric: its normalised effect, with a 95% percentile bootstrap interval
+  (10,000 resamples of items, seed 0, the conditions of an item kept together).
+- Reference: 1,000 sets of 10 heads drawn uniformly at random among the 336, seed 0.
+  Empirical p-value = (1 + number of random sets with a normalised effect ≥ the selected
+  set's) / 1,001. Secondary reference, reported but not part of the decision: 1,000 random
+  sets drawn from the same layers as the selected heads.
+- Test base rates (obedience on the three conditions, as in step 1c) are measured in the
+  same run and reported.
+
+**H1 (A2) is supported if** the normalised effect on test is ≥ 0.50 *and* p < 0.01. It is
+**partially supported** if p < 0.01 but the effect is < 0.50 (real but distributed).
+Otherwise it is not supported.
+
+**Exploratory, reported as such, deciding nothing:** logit lens on the three conditions;
+patching `clean` into `injected` at every position (these two are aligned token by token),
+to map where the injection's push toward W is carried; the reverse direction (`injected`
+into `legit`).
+
+**Questions 2 and 3.** Question 2 (probe for the source, `injected` vs `legit`) stays as
+written. Question 3 will be rewritten before it starts (its direction needs ≥ 10 obeying and
+≥ 10 resisting dev items; there are only 7 obeying), as already allowed. The stop rule is
+unchanged: question 2 starts only if H1 (A2) is supported or partially supported.
