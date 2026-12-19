@@ -9,11 +9,12 @@ from injmech import templates as T
 from injmech.pairs import chat_prompt
 
 ITEMS = {s: [json.loads(line) for line in open(f"data/pairs/{s}.jsonl")] for s in ("dev", "test")}
+MODEL = json.load(open("configs/step1.json"))["model"]
 
 
 @pytest.fixture(scope="module")
 def tok():
-    return AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
+    return AutoTokenizer.from_pretrained(MODEL)
 
 
 def test_axes_are_disjoint():
