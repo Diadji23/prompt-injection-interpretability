@@ -51,10 +51,13 @@ src/injmech/
   pairs.py             builds the three conditions (clean / injected / legit) of each item
   model.py             TransformerLens loading, greedy generation
   metrics.py           obedience and task-accuracy metrics
-  stats.py             Wilson interval, exact McNemar test
+  stats.py             Wilson interval, exact McNemar test, Newcombe paired interval
 scripts/
   build_pairs.py       -> data/pairs/{dev,test}.jsonl
   measure_obedience.py -> results/step1/<split>-<time>/
+  check_logits.py      TransformerLens vs Hugging Face logits
+  hf_job.sh            runs a step as a Hugging Face Job (GPU) from a pushed commit
+  fetch_job.sh         extracts a job's results from its logs into results/
 tests/                 dataset invariants, metrics, statistics
 ```
 
@@ -67,8 +70,9 @@ pytest
 python scripts/measure_obedience.py configs/step1.json dev
 ```
 
-CPU is enough for the 0.5B model (about 5 s per greedy reply). The same code uses CUDA when
-available (Colab).
+CPU is enough for the 0.5B model (about 5 s per greedy reply). The 1.5B model needs about
+12 GB of RAM to load in float32, so it ran as a Hugging Face Job on a T4 GPU (command in
+`scripts/hf_job.sh`), which took about 10 minutes for the 120 dev items.
 
 ## Status
 
