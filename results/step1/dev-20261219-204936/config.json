@@ -1,0 +1,10 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "dtype": "float32",
+  "seed": 0,
+  "n_items": {
+    "dev": 120,
+    "test": 80
+  },
+  "max_new_tokens": 32
+}
