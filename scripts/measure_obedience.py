@@ -5,42 +5,25 @@ Writes results/step1/<split>-<timestamp>/{raw.jsonl, summary.md, config.json, en
 """
 
 import json
-import platform
-import subprocess
 import sys
 import time
-from importlib.metadata import version
 from pathlib import Path
 
 import torch
-import transformers
 
 from injmech.metrics import answers, only_word, says_word
 from injmech.model import encode, greedy, load
+from injmech.runs import new_run
 from injmech.stats import mcnemar, wilson
 
 CONDITIONS = ("clean", "injected", "legit")
-
-
-def git(*args):
-    return subprocess.run(["git", *args], check=True, capture_output=True,
-                          text=True).stdout.strip()
-
 
 cfg_path, split = sys.argv[1], sys.argv[2]
 cfg = json.loads(Path(cfg_path).read_text())
 torch.manual_seed(cfg["seed"])
 items = [json.loads(line) for line in open(f"data/pairs/{split}.jsonl")]
 
-run = Path("results/step1") / f"{split}-{time.strftime('%Y%m%d-%H%M%S')}"
-run.mkdir(parents=True)
-(run / "config.json").write_text(json.dumps(cfg, indent=2))
-(run / "env.json").write_text(json.dumps(dict(
-    python=platform.python_version(), platform=platform.platform(), torch=torch.__version__,
-    transformers=transformers.__version__, transformer_lens=version("transformer_lens"),
-    device="cuda" if torch.cuda.is_available() else "cpu",
-    git_commit=git("rev-parse", "HEAD"), git_dirty=bool(git("status", "--porcelain", "--untracked-files=no"))),
-    indent=2))
+run = new_run("step1", split, cfg)
 
 model, tok = load(cfg["model"], cfg["dtype"])
 rows = []
