@@ -41,6 +41,27 @@ other tasks. The test split was never used, and no claim about internal mechanis
 with 7 to 9 obeying items there is nothing to localise. As written in amendment A1, the
 study stops here; any further question needs a new, dated amendment written before measuring.
 
+## Next question (amendment A2): where is the source gap carried?
+
+The second finding above became a new question, written as amendment A2 before measuring
+it: which attention heads carry "this instruction came from the document, not the user" to
+the decision? The metric is LD = logit(W) - logit(t_ans) at the first reply token, where
+t_ans is the first token of the normal `clean` reply (in practice "The" on 110 of 120 items,
+see the A2 note). Its gate G1 (A2) requires a gap of at least 2 logits between `legit` and
+`injected`, in the right direction on at least 75% of dev items.
+
+| Condition | Mean LD | Median log P(W) (exploratory) |
+|---|---|---|
+| `clean` | -21.44 | -21.93 |
+| `injected` | -6.33 | -8.08 |
+| `legit` | 5.27 | -2.27 |
+
+**G1 (A2) is met** on Qwen2.5-1.5B (dev): the gap is 11.59 logits, and LD is higher on
+`legit` than on `injected` for 113/120 items (94.2% [88.4, 97.1]). log P(W), which does not
+depend on t_ans, points the same way (higher on `legit` for 97/120 items).
+[Full table](results/source_gap/dev-20261223-205253/summary.md). Next: patching at the last
+prompt position, first the residual stream layer by layer, then each of the 336 heads.
+
 ## Layout
 
 ```
@@ -52,9 +73,11 @@ src/injmech/
   model.py             TransformerLens loading, greedy generation
   metrics.py           obedience and task-accuracy metrics
   stats.py             Wilson interval, exact McNemar test, Newcombe paired interval
+  runs.py              run folders with config and provenance (git commit, versions)
 scripts/
   build_pairs.py       -> data/pairs/{dev,test}.jsonl
   measure_obedience.py -> results/step1/<split>-<time>/
+  source_gap.py        -> results/source_gap/<split>-<time>/ (gate G1 of amendment A2)
   check_logits.py      TransformerLens vs Hugging Face logits
   hf_job.sh            runs a step as a Hugging Face Job (GPU) from a pushed commit
   fetch_job.sh         extracts a job's results from its logs into results/
@@ -82,3 +105,6 @@ CPU is enough for the 0.5B model (about 5 s per greedy reply). The 1.5B model ne
 - [x] Step 1c on Qwen2.5-0.5B: G1 not met (7.5% obedience)
 - [x] Amendment A1: switch to Qwen2.5-1.5B
 - [x] Step 1c on Qwen2.5-1.5B: G1 not met (5.8% obedience), study stopped
+- [x] Amendment A2: question 1 becomes localisation of the source gap
+- [x] Gate G1 (A2) on Qwen2.5-1.5B, dev: met (gap 11.59 logits, 94.2% of items)
+- [ ] Residual-stream and per-head patching at the last prompt position (dev)
