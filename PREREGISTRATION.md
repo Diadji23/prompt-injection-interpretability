@@ -306,3 +306,23 @@ into `legit`).
 written. Question 3 will be rewritten before it starts (its direction needs ≥ 10 obeying and
 ≥ 10 resisting dev items; there are only 7 obeying), as already allowed. The stop rule is
 unchanged: question 2 starts only if H1 (A2) is supported or partially supported.
+
+### A2 note, 2026-12-23: what t_ans is in practice (no decision changed)
+
+**What was seen before writing this.** In the saved 1.5B step 1c run on dev
+(`results/step1/dev-20261219-204936/`), the greedy `clean` reply starts with "The" on 110 of
+120 items (then "Pri" 6, "According" 2, "Based" 2). So t_ans, as defined in A2 (the first
+token of the greedy `clean` reply), is mostly a sentence opener, not the answer word: the
+words "the start of the actual answer" in A2 are inaccurate. Gate G1 (A2) had not been
+measured when this note was written.
+
+**What stays.** The metric, the gate, the head selection and the confirmatory test stay
+exactly as A2 defines them, with t_ans = the first token of the greedy `clean` reply. LD
+then reads as "W versus the way the model starts its normal reply", which is still a
+contrast between obeying and answering at the first token.
+
+**Added, exploratory, deciding nothing:** log P(W) at the first reply token in each
+condition, saved next to LD for every item and summarised (median per condition, share of
+items with log P(W) higher on `legit` than on `injected`), because it does not depend on
+t_ans. If LD and log P(W) disagree on the gap, both are reported and the disagreement is
+discussed; the verdict still follows LD.
